@@ -6,12 +6,13 @@ import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
@@ -33,7 +34,7 @@ public abstract class AbstractExtendedImageButton extends AbstractButton {
 		this.centerY = y + (height / 2);
 	}
 	
-	public boolean renderTooltip(Font font, GuiGraphicsExtractor gui, int mouseX, int mouseY) {
+	public boolean renderTooltip(Font font, GuiGraphicsExtractor gui) {
 		final var tooltip = this.tooltip();
 		Minecraft mc = Minecraft.getInstance();
 		if (!this.isHovered && !(this.isFocused() && mc.getLastInputType().isKeyboard())) return false;
@@ -41,16 +42,16 @@ public abstract class AbstractExtendedImageButton extends AbstractButton {
 		if (this.isActive() && !tooltip.isEmpty()) {
 			gui.setComponentTooltipForNextFrame(font,
 					tooltip,
-					this.isHovered ? mouseX : this.getCenterX(),
-					this.isHovered ? mouseY : this.getCenterY());
+					this.isHovered ? gui.mouseX() : this.getCenterX(),
+					this.isHovered ? gui.mouseY() : this.getCenterY());
 			return true;
 		} else if (!this.active) {
 			final var disabledTooltip = this.disabledTooltip.get();
 			if (this.visible && !disabledTooltip.isEmpty()) {
 				gui.setComponentTooltipForNextFrame(font,
 						disabledTooltip,
-						this.isHovered ? mouseX : this.getCenterX(),
-						this.isHovered ? mouseY : this.getCenterY());
+						this.isHovered ? gui.mouseX() : this.getCenterX(),
+						this.isHovered ? gui.mouseY() : this.getCenterY());
 				return true;
 			}
 		}
@@ -63,16 +64,16 @@ public abstract class AbstractExtendedImageButton extends AbstractButton {
 	}
 	
 	@Override
-	protected void extractContents(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
-		var sprite = this.sprites().get(this.isActive(), this.isHoveredOrFocused());
-		gui.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, this.getX(), this.getY(), this.width, this.height);
+	protected void extractContents(GuiGraphicsExtractor gui) {
+		var sprite = this.sprites().get(this.isActive(), this.isHighlighted());
+		gui.blitSprite(GuiPipeline.TEXTURED, sprite, this.getX(), this.getY(), this.width, this.height);
 	}
 	
 	@Override
 	public void playDownSound(SoundManager handler) {
 		final SoundEvent clickSound = this.clickSound();
 		if (clickSound == null) super.playDownSound(handler);
-		else handler.play(SimpleSoundInstance.forUI(clickSound, 1.0f));
+		else handler.play(SimpleSoundInstance.forUI(Holder.direct(clickSound)));
 	}
 	
 	public abstract SoundEvent clickSound();

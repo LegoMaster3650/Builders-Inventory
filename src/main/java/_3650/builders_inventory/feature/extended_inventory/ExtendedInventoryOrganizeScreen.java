@@ -18,6 +18,7 @@ import _3650.builders_inventory.config.Config;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -26,7 +27,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -144,7 +144,7 @@ public class ExtendedInventoryOrganizeScreen extends Screen {
 	
 	private void scrolledToPos(double mouseX, double mouseY) {
 		double scroll = (mouseY - this.topPos - 17 - 7.5) / (180 - 15);
-		this.scrolledTo(Mth.clamp(scroll, 0.0, 1.0), mouseX, mouseY);
+		this.scrolledTo(Math.clamp(scroll, 0.0, 1.0), mouseX, mouseY);
 	}
 	
 	private void scrolledTo(double scroll, double mouseX, double mouseY) {
@@ -274,43 +274,43 @@ public class ExtendedInventoryOrganizeScreen extends Screen {
 	}
 	
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(gui, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor gui) {
+		super.extractRenderState(gui);
 		gui.text(this.font, this.title, this.leftPos + 8, this.topPos + 6, 0xFF404040, false);
 		
 		if (this.dragTile != null) {
 			int col = this.dragHoveredIndex % 10;
 			int row = (this.dragHoveredIndex / 10) - this.scrollRow;
-			gui.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITE_TILE_SHADOW, this.leftPos + tileX(col) + 1, this.topPos + tileY(row) + 1, 16, 16);
-			this.renderTiles(gui, mouseX, mouseY, partialTick);
+			gui.blitSprite(GuiPipeline.TEXTURED, SPRITE_TILE_SHADOW, this.leftPos + tileX(col) + 1, this.topPos + tileY(row) + 1, 16, 16);
+			this.renderTiles(gui);
 //			gui.fill(this.leftPos + tileX(col) + 1, this.topPos + tileY(row) + 1, this.leftPos + tileX(col) + 1 + 16, this.topPos + tileY(row) + 1 + 16, 0xBB77BB77); //DEBUG THING
-			gui.blitSprite(RenderPipelines.GUI_TEXTURED, this.dragTileIndex == ExtendedInventory.getPage() ? SPRITE_TILE_ACTIVE_SELECTED : SPRITE_TILE_SELECTED, mouseX - this.dragOffsetX, mouseY - this.dragOffsetY, 16, 16);
+			gui.blitSprite(GuiPipeline.TEXTURED, this.dragTileIndex == ExtendedInventory.getPage() ? SPRITE_TILE_ACTIVE_SELECTED : SPRITE_TILE_SELECTED, gui.mouseX() - this.dragOffsetX, gui.mouseY() - this.dragOffsetY, 16, 16);
 			if (this.dragTile.page.icon.isEmpty()) {
-				this.renderTileText(gui, this.dragTileIndex + 1, mouseX - this.dragOffsetX + 8, mouseY - this.dragOffsetY + 4); //Z_4
+				this.renderTileText(gui, this.dragTileIndex + 1, gui.mouseX() - this.dragOffsetX + 8, gui.mouseY() - this.dragOffsetY + 4); //Z_4
 			} else {
-				this.renderTileIcon(gui, this.dragTile.page.icon, this.dragTile.page.iconScaleDown, mouseX - this.dragOffsetX, mouseY - this.dragOffsetY); //Z_4
+				this.renderTileIcon(gui, this.dragTile.page.icon, this.dragTile.page.iconScaleDown, gui.mouseX() - this.dragOffsetX, gui.mouseY() - this.dragOffsetY); //Z_4
 			}
-			if (!this.dragPickup) this.renderTileTooltip(this.dragTile, this.dragTileIndex, gui, mouseX, mouseY); //Z_4
+			if (!this.dragPickup) this.renderTileTooltip(this.dragTile, this.dragTileIndex, gui); //Z_4
 		} else {
-			this.renderTiles(gui, mouseX, mouseY, partialTick);
-			final var hover = findTile(mouseX, mouseY);
+			this.renderTiles(gui);
+			final var hover = findTile(gui.mouseX(), gui.mouseY());
 			this.hoveredTile = hover == null ? null : hover.tile;
-			this.renderTooltip(gui, hover, mouseX, mouseY); //Z_4
+			this.renderTooltip(gui, hover); //Z_4
 		}
 	}
 	
-	private void renderTiles(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
+	private void renderTiles(GuiGraphicsExtractor gui) {
 		for (var tile : this.tiles) {
-			tile.render(gui, mouseX, mouseY, partialTick);
+			tile.render(gui);
 		}
 	}
 	
-	protected void renderTooltip(GuiGraphicsExtractor gui, TileFindResult hover, int mouseX, int mouseY) {
+	protected void renderTooltip(GuiGraphicsExtractor gui, TileFindResult hover) {
 		if (hover != null && hover.tile.isActive()) {
-			renderTileTooltip(hover.tile, hover.index, gui, mouseX, mouseY);
+			renderTileTooltip(hover.tile, hover.index, gui);
 			return;
 		}
-		this.exGui.renderTooltip(this.font, gui, mouseX, mouseY);
+		this.exGui.renderTooltip(this.font, gui);
 	}
 	
 	void renderTileText(GuiGraphicsExtractor gui, int number, int x, int y) {
@@ -340,12 +340,12 @@ public class ExtendedInventoryOrganizeScreen extends Screen {
 		gui.pose().popMatrix();
 	}
 	
-	private void renderTileTooltip(PageTile tile, int index, GuiGraphicsExtractor gui, int mouseX, int mouseY) {
+	private void renderTileTooltip(PageTile tile, int index, GuiGraphicsExtractor gui) {
 		gui.setTooltipForNextFrame(this.font,
 				List.of(ExtendedInventory.pageTitle(index)),
 				Optional.of(new PageTooltipImage(tile.page)),
-				mouseX,
-				mouseY);
+				gui.mouseX(),
+				gui.mouseY());
 	}
 	
 	private boolean isMouseInScrollbar(int mouseX, int mouseY) {
@@ -430,7 +430,7 @@ public class ExtendedInventoryOrganizeScreen extends Screen {
 			if (this.doubleClick) {
 				this.doubleClick = false;
 				if (this.lastClickIndex > -1 && Util.getMillis() - this.lastClickTime < 300L) {
-					this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+					this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
 					ExtendedInventory.setPage(this.lastClickIndex);
 					ExtendedInventory.open(this.minecraft);
 					consume = true;
@@ -461,12 +461,12 @@ public class ExtendedInventoryOrganizeScreen extends Screen {
 	}
 	
 	@Override
-	public void extractBackground(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
+	public void extractBackground(GuiGraphicsExtractor gui) {
 		this.extractTransparentBackground(gui);
 		GuiUtil.blitScreenBackground(gui, BACKGROUND, this.leftPos, this.topPos, this.imageWidth, this.imageHeight);
 		
 		Identifier scrollSprite = this.canScroll() ? SPRITE_CREATIVE_SCROLLER : SPRITE_CREATIVE_SCROLLER_DISABLED;
-		gui.blitSprite(RenderPipelines.GUI_TEXTURED, scrollSprite, this.leftPos + 193, this.topPos + 18 + (int)((178 - 15) * this.scrollAmount), 12, 15);
+		gui.blitSprite(GuiPipeline.TEXTURED, scrollSprite, this.leftPos + 193, this.topPos + 18 + (int)((178 - 15) * this.scrollAmount), 12, 15);
 	}
 	
 	@Override
@@ -474,7 +474,7 @@ public class ExtendedInventoryOrganizeScreen extends Screen {
 		if (!this.canScroll() || this.scrolling) {
 			return false;
 		} else {
-			this.scrolledTo(Mth.clamp(this.scrollAmount - (scrollY / this.getScrollRows()), 0.0, 1.0), mouseX, mouseY);
+			this.scrolledTo(Math.clamp(this.scrollAmount - (scrollY / this.getScrollRows()), 0.0, 1.0), mouseX, mouseY);
 			return true;
 		}
 	}
@@ -556,7 +556,7 @@ public class ExtendedInventoryOrganizeScreen extends Screen {
 			}
 		}
 		
-		protected void render(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
+		protected void render(GuiGraphicsExtractor gui) {
 			if (!this.visible) return;
 			int x = this.x + 1;
 			int y = this.y + 1;
@@ -571,7 +571,7 @@ public class ExtendedInventoryOrganizeScreen extends Screen {
 				}
 				int mx = this.slowMoveStartX + (int)((x - this.slowMoveStartX) * progress);
 				int my = this.slowMoveStartY + (int)((y - this.slowMoveStartY) * progress);
-				if (this.slowMoveShadow) gui.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITE_TILE_SHADOW, x, y, 16, 16);
+				if (this.slowMoveShadow) gui.blitSprite(GuiPipeline.TEXTURED, SPRITE_TILE_SHADOW, x, y, 16, 16);
 				this.renderTile(gui, mx, my, sprite);
 			} else {
 				this.renderTile(gui, x, y, sprite);
@@ -579,7 +579,7 @@ public class ExtendedInventoryOrganizeScreen extends Screen {
 		}
 		
 		private void renderTile(GuiGraphicsExtractor gui, int x, int y, Identifier sprite) {
-			gui.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, 16, 16);
+			gui.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, 16, 16);
 			if (this.page.icon.isEmpty()) {
 				this.screen.renderTileText(gui, this.index + 1, x + 8, y + 4);
 			} else {
@@ -619,7 +619,7 @@ public class ExtendedInventoryOrganizeScreen extends Screen {
 		@Override
 		public void extractImage(Font font, int x, int y, int width, int height, GuiGraphicsExtractor gui) {
 			Identifier background = this.page.valid ? this.page.isLocked() ? SPRITE_BACKGROUND_LOCKED : SPRITE_BACKGROUND : SPRITE_BACKGROUND_INVALID;
-			gui.blitSprite(RenderPipelines.GUI_TEXTURED, background, x, y, this.getWidth(font), this.getHeight(font));
+			gui.blitSprite(GuiPipeline.TEXTURED, background, x, y, this.getWidth(font), this.getHeight(font));
 			if (!this.page.valid) return;
 			int slot = 0;
 			for (int row = 0; row < 6; row++) {

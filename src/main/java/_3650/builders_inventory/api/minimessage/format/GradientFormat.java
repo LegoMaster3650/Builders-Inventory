@@ -7,6 +7,7 @@ import java.util.PrimitiveIterator;
 
 import _3650.builders_inventory.api.minimessage.MiniMessageUtil;
 import _3650.builders_inventory.api.minimessage.color.UnsetColorStyle;
+import _3650.builders_inventory.api.util.ComponentUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextColor;
@@ -64,14 +65,14 @@ public class GradientFormat extends Format {
 	}
 	
 	private MutableComponent formatNode(Component component) {
-		var contents = component.toFlatList();
+		var contents = ComponentUtil.toFlatList(component);
 		var result = Component.empty();
 		
 		for (var content : contents) {
 			if (content.getStyle().getColor() == null) {
 				var style = new UnsetColorStyle(content.getStyle());
 				final StringBuilder text = new StringBuilder();
-				content.getContents().visit((str) -> {
+				content.getContents().visitUnbounded((str) -> {
 					text.append(str);
 					return Optional.empty();
 				});

@@ -152,8 +152,8 @@ public abstract class ChatScreenMixin extends ScreenMixinOverrides {
 		}
 	}
 	
-	@Inject(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"))
-	private void builders_inventory_renderMinimessage(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+	@Inject(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
+	private void builders_inventory_renderMinimessage(GuiGraphicsExtractor gui, CallbackInfo ci) {
 		if (!Config.instance().minimessage_enabledChat) return;
 		
 		ActiveTextCollector text = gui.textRenderer(GuiGraphicsExtractor.HoveredTextEffects.TOOLTIP_AND_CURSOR);
@@ -169,15 +169,15 @@ public abstract class ChatScreenMixin extends ScreenMixinOverrides {
 			text.accept(TextAlignment.LEFT, inputAccess.getTextX(), inputAccess.getTextY(), parameters.withOpacity(0f), formattedInput);
 		}
 		
-		this.exGui.renderTooltip(font, gui, mouseX, mouseY);
+		this.exGui.renderTooltip(font, gui);
 	}
 	
-	@WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/CommandSuggestions;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V"))
-	private void builders_inventory_renderSuggestions(CommandSuggestions commandSuggestions, GuiGraphicsExtractor gui, int mouseX, int mouseY, Operation<Void> operation) {
+	@WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/CommandSuggestions;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
+	private void builders_inventory_renderSuggestions(CommandSuggestions commandSuggestions, GuiGraphicsExtractor gui, Operation<Void> operation) {
 		if (!Config.instance().minimessage_enabledChat || this.minimessage.previewLines.isEmpty()) {
-			operation.call(commandSuggestions, gui, mouseX, mouseY);
+			operation.call(commandSuggestions, gui);
 		} else {
-			this.minimessage.renderSuggestions(gui, mouseX, mouseY);
+			this.minimessage.renderSuggestions(gui);
 		}
 	}
 	
@@ -240,7 +240,7 @@ public abstract class ChatScreenMixin extends ScreenMixinOverrides {
 	}
 	
 	@Inject(method = "extractRenderState", at = @At("HEAD"))
-	private void builders_inventory_resetFocus(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+	private void builders_inventory_resetFocus(GuiGraphicsExtractor gui, CallbackInfo ci) {
 		if (this.resetFocus) {
 			this.resetFocus = false;
 			this.setFocused(this.input);
@@ -251,17 +251,17 @@ public abstract class ChatScreenMixin extends ScreenMixinOverrides {
 	 * Moving chat if preview is too tall
 	 */
 	
-	@WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V"))
-	private void builders_inventory_moveChatComponent(ChatComponent chat, GuiGraphicsExtractor gui, Font font, int ticks, int mouseX, int mouseY, ChatComponent.DisplayMode displayMode, boolean holdingShift, Operation<Void> operation) {
+	@WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;ILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V"))
+	private void builders_inventory_moveChatComponent(ChatComponent chat, GuiGraphicsExtractor gui, Font font, int ticks, ChatComponent.DisplayMode displayMode, boolean holdingShift, Operation<Void> operation) {
 		final Config config = Config.instance();
 		final int offsetThreshold = config.minimessage_previewOffsetIgnored;
 		if (config.minimessage_enabledChat && config.minimessage_previewOffsetsChat && this.minimessage.previewLines.size() > offsetThreshold) {
 			gui.pose().pushMatrix();
 			gui.pose().translate(0, -Mth.ceil(this.minimessage.getScaledLineHeight(offsetThreshold)));
-			operation.call(chat, gui, font, ticks, mouseX, mouseY, displayMode, holdingShift);
+			operation.call(chat, gui, font, ticks, displayMode, holdingShift);
 			gui.pose().popMatrix();
 		} else {
-			operation.call(chat, gui, font, ticks, mouseX, mouseY, displayMode, holdingShift);
+			operation.call(chat, gui, font, ticks, displayMode, holdingShift);
 		}
 	}
 	

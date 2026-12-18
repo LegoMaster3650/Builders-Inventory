@@ -11,6 +11,6 @@ public interface MiniMessageEventListener {
 	
 	public boolean miniMessageMouseClicked(MouseButtonEvent event);
 	
-	public void miniMessageRender(GuiGraphicsExtractor gui, int mouseX, int mouseY);
+	public void miniMessageRender(GuiGraphicsExtractor gui);
 	
 }

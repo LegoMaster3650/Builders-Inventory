@@ -32,7 +32,7 @@ public interface MiniMessageValidator {
 		
 		@Override
 		public void applyFormattedInput(String original, String modified, MutableComponent highlighted, HighlightedTextInput.Builder output) {
-			output.visit(highlighted, Style.EMPTY);
+			output.visitUnbounded(highlighted, Style.EMPTY);
 		}
 		
 	}

@@ -23,7 +23,7 @@ import net.minecraft.world.item.CreativeModeTab;
 
 @Debug(export = true)
 @Mixin(CreativeModeInventoryScreen.class)
-public abstract class CreativeModeInventoryScreenMixin extends AbstractContainerScreenMixinOverrides {
+public abstract class CreativeModeInventoryScreenMixin extends ScreenMixinOverrides {
 	
 	@Shadow
 	private static CreativeModeTab selectedTab;
@@ -38,13 +38,13 @@ public abstract class CreativeModeInventoryScreenMixin extends AbstractContainer
 		if (!Config.instance().extended_inventory_open_button_enabled) return;
 		this.exGui.init();
 		this.creativeButton = ExtendedInventory.createOpenButton(this.width / 2, this.height / 2);
-		this.creativeButton.visible = ExtendedInventory.isOpenButtonVisible(selectedTab);
+		this.creativeButton.setVisible(ExtendedInventory.isOpenButtonVisible(selectedTab));
 		this.addRenderableWidget(creativeButton);
 		this.exGui.addRenderableWidget(creativeButton);
 	}
 	
 	@Inject(
-		method = "selectTab",
+		method = "showTab",
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/core/NonNullList;clear()V"),
 		slice = @Slice(
 			from = @At(value = "FIELD", target = "Lnet/minecraft/world/item/CreativeModeTab$Type;INVENTORY:Lnet/minecraft/world/item/CreativeModeTab$Type;", opcode = Opcodes.GETSTATIC, ordinal = 0),
@@ -53,7 +53,7 @@ public abstract class CreativeModeInventoryScreenMixin extends AbstractContainer
 	)
 	private void builders_inventory_extendedinventory_creativeButtonVisibility(CreativeModeTab tab, CallbackInfo ci) {
 		if (this.creativeButton != null)
-			this.creativeButton.visible = ExtendedInventory.isOpenButtonVisible(tab);
+			this.creativeButton.setVisible(ExtendedInventory.isOpenButtonVisible(tab));
 	}
 	
 	@Inject(method = "keyPressed", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;keyPressed(Lnet/minecraft/client/input/KeyEvent;)Z", ordinal = 0), cancellable = true)
@@ -64,10 +64,10 @@ public abstract class CreativeModeInventoryScreenMixin extends AbstractContainer
 		}
 	}
 	
-	@Override
-	protected void extractTooltipInjectHead(GuiGraphicsExtractor guiGraphics, int x, int y, CallbackInfo ci) {
+	@Inject(method = "extractRenderState", at = @At("TAIL"))
+	protected void extractRenderState(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
 		if (!Config.instance().extended_inventory_open_button_enabled) return;
-		if (this.exGui.renderTooltip(this.font, guiGraphics, x, y)) ci.cancel();
+		this.exGui.renderTooltip(this.font, guiGraphics);
 	}
 	
 	@Override

@@ -14,14 +14,13 @@ import net.minecraft.client.InputType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 
 public class StepSliderWidget extends AbstractWidget {
 	
@@ -252,12 +251,14 @@ public class StepSliderWidget extends AbstractWidget {
 	}
 	
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor gui, int mouseXi, int mouseYi, float partialTick) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor gui) {
 		final var theme = this.theme;
+		final var mouseXi = gui.mouseX();
+		final var mouseYi = gui.mouseY();
 		gui.pose().pushMatrix();
 		
 		final Identifier bgSprite = theme.spritesBackground.get(this.isActive(), this.isFocused() && !this.focusDragging);
-		gui.blitSprite(RenderPipelines.GUI_TEXTURED, bgSprite, this.getX(), this.getY(), this.width, this.height);
+		gui.blitSprite(GuiPipeline.TEXTURED, bgSprite, this.getX(), this.getY(), this.width, this.height);
 		
 		this.drawGuides(gui);
 		
@@ -267,7 +268,7 @@ public class StepSliderWidget extends AbstractWidget {
 			final int sbwidth = 5;
 			final int sbheight = theme.barHeight;
 			final Identifier barSprite = theme.spritesBar.get(this.isActive(), (this.dragging || mouseXi >= sbx && mouseXi < sbx + sbwidth && mouseYi >= sby && mouseYi < sby + sbheight));
-			gui.blitSprite(RenderPipelines.GUI_TEXTURED, barSprite, sbx, sby, sbwidth, sbheight);
+			gui.blitSprite(GuiPipeline.TEXTURED, barSprite, sbx, sby, sbwidth, sbheight);
 		}
 		
 		final int x = mouseXi - this.getX();
@@ -280,8 +281,8 @@ public class StepSliderWidget extends AbstractWidget {
 		} else if (x >= this.minX - Math.max(theme.horizontalPadding, 1) && x < this.maxX + Math.max(theme.horizontalPadding, 1) && y >= theme.border && y < this.height - theme.border) {
 			Minecraft mc = Minecraft.getInstance();
 			Window window = mc.getWindow();
-			double mouseX = (mc.mouseHandler.xpos() * ((double)window.getGuiScaledWidth() / window.getScreenWidth()));
-			final int newVal = Mth.clamp((int)Math.round(this.min + (mouseX - this.getX() - this.minX - 1.5) / this.innerWidth * this.range), this.min, this.max);
+			double mouseX = mc.mouseHandler.getScaledXPos(window);
+			final int newVal = Math.clamp((int)Math.round(this.min + (mouseX - this.getX() - this.minX - 1.5) / this.innerWidth * this.range), this.min, this.max);
 			final List<Component> tooltip = this.tooltipFormat.apply(newVal);
 			if (!tooltip.isEmpty()) gui.setComponentTooltipForNextFrame(this.font, tooltip, mouseXi, mouseYi);
 		} else if (this.focusDragging && this.dragging) {
@@ -293,8 +294,8 @@ public class StepSliderWidget extends AbstractWidget {
 		
 		if (this.cancelButton != null) {
 			this.cancelButton.active = this.active;
-			this.cancelButton.extractRenderState(gui, mouseXi, mouseYi, partialTick);
-			this.cancelButton.renderTooltip(this.font, gui, mouseXi, mouseYi);
+			this.cancelButton.extractRenderState(gui);
+			this.cancelButton.renderTooltip(this.font, gui);
 		}
 		
 		gui.pose().popMatrix();
@@ -328,7 +329,7 @@ public class StepSliderWidget extends AbstractWidget {
 		final double x = event.x() - this.getX();
 		final double y = event.y() - this.getY();
 		if (x >= this.minX - Math.max(theme.horizontalPadding, 1) && x < this.maxX + Math.max(theme.horizontalPadding, 1) && y >= theme.border && y < this.height - theme.border) {
-			final int newVal = Mth.clamp((int)Math.round(this.min + (event.x() - this.getX() - this.minX - 1.5) / this.innerWidth * this.range), this.min, this.max);
+			final int newVal = Math.clamp((int)Math.round(this.min + (event.x() - this.getX() - this.minX - 1.5) / this.innerWidth * this.range), this.min, this.max);
 			if (this.value != newVal) {
 				this.value = newVal;
 				this.onChange.accept(newVal);
@@ -358,7 +359,7 @@ public class StepSliderWidget extends AbstractWidget {
 		if (!this.isValidClickButton(event.buttonInfo())) return false;
 		if (!this.dragging) return false;
 		
-		final int newVal = Mth.clamp((int)Math.round(this.min + (event.x() - this.getX() - this.minX - 1.5) / this.innerWidth * this.range), this.min, this.max);
+		final int newVal = Math.clamp((int)Math.round(this.min + (event.x() - this.getX() - this.minX - 1.5) / this.innerWidth * this.range), this.min, this.max);
 		if (this.value != newVal) {
 			this.value = newVal;
 			this.onChange.accept(newVal);
@@ -389,7 +390,7 @@ public class StepSliderWidget extends AbstractWidget {
 				if (left || right) {
 					this.dragging = true;
 					final int diff = left ? -1 : 1;
-					final int newVal = Mth.clamp(this.value + diff, this.min, this.max);
+					final int newVal = Math.clamp(this.value + diff, this.min, this.max);
 					if (newVal != this.value) {
 						this.value = newVal;
 						this.onChange.accept(newVal);

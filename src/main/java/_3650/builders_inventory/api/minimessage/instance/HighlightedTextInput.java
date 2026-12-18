@@ -69,8 +69,8 @@ public class HighlightedTextInput {
 		}
 		
 		// this is very dumb but I kept autocompleting to accept while trying to type append and I don't want that
-		public void visit(FormattedText text, Style defaultStyle) {
-			text.visit(new StyleVisitor(), defaultStyle);
+		public void visitUnbounded(FormattedText text, Style defaultStyle) {
+			text.visitUnbounded(new StyleVisitor(), defaultStyle);
 		}
 		
 		private class StyleVisitor implements StyledContentConsumer<Void> {

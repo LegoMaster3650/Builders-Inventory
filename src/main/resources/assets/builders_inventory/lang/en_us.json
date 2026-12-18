@@ -106,6 +106,9 @@
 	"enum.builders_inventory.minimessage.button_position.left": "Left",
 	"enum.builders_inventory.minimessage.button_position.right": "Right",
 	
+	"narration.builders_inventory.extended_inventory.failed_load": "The extended inventory has failed to load, report this to the builder's inventory mod developer.",
+	"narration.builders_inventory.extended_inventory.invalid_page": "This extended inventory page has failed to load, report this to the builder's inventory mod developer.",
+	
 	"yacl3.config.builders_inventory:config.category.hotbar_swapper": "Hotbar Swapper",
 	"yacl3.config.builders_inventory:config.hotbar_swapper_behavior": "Keybind Behavior",
 	"yacl3.config.builders_inventory:config.hotbar_swapper_behavior.desc": "Whether the hotbar swapper should only accept one button or both\nValues:\n- PREFER_FULL - Requires full key to swap at all, column is modifier\n- PREFER_COLUMN - Requires column key to swap at all, full is modifier\n- SEPERATE - Full and column keys function independently",

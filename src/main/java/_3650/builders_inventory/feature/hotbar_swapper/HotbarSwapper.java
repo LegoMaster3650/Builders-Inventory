@@ -6,11 +6,10 @@ import _3650.builders_inventory.config.Config;
 import _3650.builders_inventory.feature.extended_inventory.ExtendedInventory;
 import _3650.builders_inventory.mixin.feature.hotbar_swapper.GuiGraphicsExtractorAccessor;
 import _3650.builders_inventory.mixin.feature.hotbar_swapper.HudInvoker;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -62,15 +61,15 @@ public class HotbarSwapper {
 				for (int i = 1; i < max; i++) {
 					int y = gui.guiHeight() - 22 - (i * 22);
 					if (i > 3) y -= extendedOffset;
-					gui.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITE_HOTBAR, 182, 22, 0, 0, width - 91 + offset, y, 1, 22);
-					gui.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITE_HOTBAR, 182, 22, 1 + offset, 0, width - 91 + offset + 1, y, 20, 22);
-					gui.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITE_HOTBAR, 181, 22, 180, 0, width - 91 + offset + 21, y, 1, 22);
+					gui.blitSprite(GuiPipeline.TEXTURED, SPRITE_HOTBAR, 182, 22, 0, 0, width - 91 + offset, y, 1, 22);
+					gui.blitSprite(GuiPipeline.TEXTURED, SPRITE_HOTBAR, 182, 22, 1 + offset, 0, width - 91 + offset + 1, y, 20, 22);
+					gui.blitSprite(GuiPipeline.TEXTURED, SPRITE_HOTBAR, 181, 22, 180, 0, width - 91 + offset + 21, y, 1, 22);
 				}
 			} else {
 				for (int i = 1; i < max; i++) {
 					int y = gui.guiHeight() - 22 - (i * 22);
 					if (i > 3) y -= extendedOffset;
-					gui.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITE_HOTBAR, width - 91, y, 182, 22);
+					gui.blitSprite(GuiPipeline.TEXTURED, SPRITE_HOTBAR, width - 91, y, 182, 22);
 				}
 			}
 		}
@@ -87,11 +86,11 @@ public class HotbarSwapper {
 				int offset = mc.player.getInventory().getSelectedSlot() * 20;
 				int y = gui.guiHeight() - 22 - 1 - (row * 22);
 				if (row > 3) y -= extendedOffset;
-				gui.blitSprite(RenderPipelines.GUI_TEXTURED, selectorSprite, width - 91 - 1 + offset, y, spriteWidth, spriteHeight);
+				gui.blitSprite(GuiPipeline.TEXTURED, selectorSprite, width - 91 - 1 + offset, y, spriteWidth, spriteHeight);
 			} else {
 				int y = gui.guiHeight() - 22 - 1 - (row * 22);
 				if (row > 3) y -= extendedOffset;
-				gui.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITE_HOTBAR_SELECTION_WIDE, width - 91 - 1, y, 184, 24);
+				gui.blitSprite(GuiPipeline.TEXTURED, SPRITE_HOTBAR_SELECTION_WIDE, width - 91 - 1, y, 184, 24);
 			}
 			
 			return true;
@@ -99,7 +98,7 @@ public class HotbarSwapper {
 		return false;
 	}
 	
-	public static void renderItems(GuiGraphicsExtractor gui, DeltaTracker deltaTick, Minecraft mc, HudInvoker hud) {
+	public static void renderItems(GuiGraphicsExtractor gui, Minecraft mc, HudInvoker hud) {
 		if (selecting) {
 			int width =  gui.guiWidth() / 2;
 			LocalPlayer player = mc.player;
@@ -109,7 +108,7 @@ public class HotbarSwapper {
 				for (int i = 1; i < max; i++) {
 					int y = gui.guiHeight() - 22 + 3 - (i * 22);
 					if (i > 3) y -= extendedOffset;
-					hud.callExtractSlot(gui, x, y, deltaTick, player, ExtendedInventory.getItem(mc, getSlot(i, player.getInventory().getSelectedSlot())), x + (y * 22));
+					hud.callExtractSlot(gui, x, y, player, ExtendedInventory.getItem(mc, getSlot(i, player.getInventory().getSelectedSlot())), x + (y * 22));
 				}
 			} else {
 				for (int i = 1; i < max; i++) {
@@ -117,7 +116,7 @@ public class HotbarSwapper {
 					if (i > 3) y -= extendedOffset;
 					for (int j = 0; j < 9; j++) {
 						int x = width - 91 + 3 + (j * 20);
-						hud.callExtractSlot(gui, x, y, deltaTick, player, ExtendedInventory.getItem(mc, getSlot(i, j)), x * y);
+						hud.callExtractSlot(gui, x, y, player, ExtendedInventory.getItem(mc, getSlot(i, j)), x * y);
 					}
 				}
 			}

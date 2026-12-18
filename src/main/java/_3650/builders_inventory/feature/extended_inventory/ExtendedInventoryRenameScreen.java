@@ -132,16 +132,16 @@ public class ExtendedInventoryRenameScreen extends Screen {
 	}
 	
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(gui, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor gui) {
+		super.extractRenderState(gui);
 		
 		gui.text(this.font, this.title, this.leftPos + 8, this.topPos + 6, 0xFF404040, false);
 		
-		this.exGui.renderTooltip(this.font, gui, mouseX, mouseY);
+		this.exGui.renderTooltip(this.font, gui);
 	}
 	
 	@Override
-	public void extractBackground(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
+	public void extractBackground(GuiGraphicsExtractor gui) {
 		this.extractTransparentBackground(gui);
 		GuiUtil.blitScreenBackground(gui, BACKGROUND, this.leftPos, this.topPos, this.imageWidth, this.imageHeight);
 	}

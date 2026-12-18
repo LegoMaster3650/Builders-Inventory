@@ -38,7 +38,7 @@ public class ExtendedInventoryMenu extends AbstractContainerMenu {
 			
 			this.addSlot(new WrappedSlot(playerInv.slots.get(i), i, x, y));
 		}
-		this.addSlot(destroyItemSlot = new Slot(ExtendedInventory.VOID_CONTAINER, 0, 190, 198));
+		this.addSlot(destroyItemSlot = new Slot(ExtendedInventory.VOID_CONTAINER, 0, 190, 198, Slot.Section.DESTROY_ITEM));
 	}
 	
 	@Override
@@ -100,7 +100,7 @@ public class ExtendedInventoryMenu extends AbstractContainerMenu {
 		public final Slot target;
 		
 		public WrappedSlot(Slot target, int slot, int x, int y) {
-			super(target.container, slot, x, y);
+			super(target.container, slot, x, y, target.getSection());
 			this.target = target;
 		}
 		
@@ -187,7 +187,7 @@ public class ExtendedInventoryMenu extends AbstractContainerMenu {
 		public final ExtendedInventoryContainer exContainer;
 		
 		public ExtendedInventorySlot(ExtendedInventoryContainer container, int slot, int x, int y) {
-			super(container, slot, x, y);
+			super(container, slot, x, y, Slot.Section.CONTAINER);
 			this.exContainer = container;
 		}
 		

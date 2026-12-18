@@ -24,9 +24,9 @@ public class ExtendedImageButtonGui {
 		this.exButtons.clear();
 	}
 	
-	public boolean renderTooltip(Font font, GuiGraphicsExtractor gui, int mouseX, int mouseY) {
+	public boolean renderTooltip(Font font, GuiGraphicsExtractor gui) {
 		for (var button : this.exButtons) {
-			if (button.renderTooltip(font, gui, mouseX, mouseY)) return true;
+			if (button.renderTooltip(font, gui)) return true;
 		}
 		return false;
 	}

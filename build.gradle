@@ -45,9 +45,9 @@ dependencies {
 	implementation "com.terraformersmc:modmenu:${project.modmenu_version}"
 	
 	// Testing Mods
-	localRuntime "maven.modrinth:raised:Fabric-26.3-6.0.2"
-	localRuntime "maven.modrinth:spark:1.10.187-fabric"
-	localRuntime "maven.modrinth:fabric-permissions-api:0.7.0"
+	localRuntime "maven.modrinth:raised:Fabric-26.4-6.0.3"
+	localRuntime "maven.modrinth:spark:1.10.201-fabric"
+	localRuntime "maven.modrinth:fabric-permissions-api:0.7.2"
 }
 
 loom {

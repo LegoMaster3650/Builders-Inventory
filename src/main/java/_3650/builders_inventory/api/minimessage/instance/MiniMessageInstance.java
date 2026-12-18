@@ -748,9 +748,9 @@ public class MiniMessageInstance {
 		if (this.display.visible) this.display.reposition();
 	}
 	
-	public boolean renderSuggestions(GuiGraphicsExtractor gui, int mouseX, int mouseY) {
+	public boolean renderSuggestions(GuiGraphicsExtractor gui) {
 		if (!active) return false;
-		final boolean result = this.display.render(gui, mouseX, mouseY);
+		final boolean result = this.display.render(gui);
 		return result;
 	}
 	
@@ -768,7 +768,7 @@ public class MiniMessageInstance {
 		return this.display.mouseScrolled(
 				(int)mouseX,
 				(int)mouseY,
-				Mth.clamp(scrollY, -1.0, 1.0));
+				Math.clamp(scrollY, -1.0, 1.0));
 	}
 	
 	public boolean mouseClicked(MouseButtonEvent event) {
@@ -833,7 +833,7 @@ public class MiniMessageInstance {
 		
 		public void reposition() {
 			final var input = MiniMessageInstance.this.input;
-			x = Mth.clamp(
+			x = Math.clamp(
 					input.getScreenX(this.start),
 					1,
 					screen.width - this.width) - 1;
@@ -845,7 +845,7 @@ public class MiniMessageInstance {
 					height);
 		}
 		
-		public boolean render(GuiGraphicsExtractor gui, int mouseX, int mouseY) {
+		public boolean render(GuiGraphicsExtractor gui) {
 			if (!this.visible) return false;
 			final int size = Math.min(this.suggestions.size(), this.suggestionOptions.getLimit());
 			final boolean topCut = this.offset > 0;
@@ -865,10 +865,10 @@ public class MiniMessageInstance {
 				}
 			}
 			
-			final boolean mouseMoved = mouseX != this.lastMouseX || mouseY != this.lastMouseY;
+			final boolean mouseMoved = gui.mouseX() != this.lastMouseX || gui.mouseY() != this.lastMouseY;
 			if (mouseMoved) {
-				this.lastMouseX = mouseX;
-				this.lastMouseY = mouseY;
+				this.lastMouseX = gui.mouseX();
+				this.lastMouseY = gui.mouseY();
 			}
 			
 			gui.fill(x, y, x + width, y + height, bgColor);
@@ -877,10 +877,10 @@ public class MiniMessageInstance {
 				final int index = i + this.offset;
 				
 				if (mouseMoved
-						&& mouseX > x
-						&& mouseX < x + width
-						&& mouseY > y + (i * 12)
-						&& mouseY < y + (i * 12) + 12) {
+						&& gui.mouseX() > x
+						&& gui.mouseX() < x + width
+						&& gui.mouseY() > y + (i * 12)
+						&& gui.mouseY() < y + (i * 12) + 12) {
 					select(index);
 				}
 				
@@ -917,7 +917,7 @@ public class MiniMessageInstance {
 		
 		public boolean mouseScrolled(int mouseX, int mouseY, double delta) {
 			if (mouseX > x && mouseX < x + width && mouseY > y && mouseY < y + height) {
-				offset = Mth.clamp((int)(offset - delta), 0, Math.max(suggestions.size() - this.suggestionOptions.getLimit(), 0));
+				offset = Math.clamp((int)(offset - delta), 0, Math.max(suggestions.size() - this.suggestionOptions.getLimit(), 0));
 				return true;
 			} else return false;
 		}
@@ -937,8 +937,8 @@ public class MiniMessageInstance {
 		
 		private void cycle(int amt) {
 			select(selected + amt);
-			if (selected < offset) offset = Mth.clamp(selected, 0, Math.max(suggestions.size() - this.suggestionOptions.getLimit(), 0));
-			else if (selected > offset + this.suggestionOptions.getLimit() - 1) offset = Mth.clamp(selected + 9, 0, Math.max(suggestions.size() - this.suggestionOptions.getLimit(), 0));
+			if (selected < offset) offset = Math.clamp(selected, 0, Math.max(suggestions.size() - this.suggestionOptions.getLimit(), 0));
+			else if (selected > offset + this.suggestionOptions.getLimit() - 1) offset = Math.clamp(selected + 9, 0, Math.max(suggestions.size() - this.suggestionOptions.getLimit(), 0));
 		}
 		
 		private void select(int i) {

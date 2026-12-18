@@ -19,6 +19,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Whence;
 import net.minecraft.client.gui.narration.NarratedElementType;
@@ -26,7 +27,6 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -170,7 +170,7 @@ public class SingleLineMMEditBox extends AbstractWidget implements MiniMessageEv
 	
 	private void deleteTextCommon(int length) {
 		if (!this.hasSelection()) {
-			this.selectCursor = Mth.clamp(this.cursor + length, 0, this.value.length());
+			this.selectCursor = Math.clamp(this.cursor + length, 0, this.value.length());
 		}
 	}
 	
@@ -394,13 +394,13 @@ public class SingleLineMMEditBox extends AbstractWidget implements MiniMessageEv
 	}
 	
 	@Override
-	public void miniMessageRender(GuiGraphicsExtractor gui, int mouseX, int mouseY) {
+	public void miniMessageRender(GuiGraphicsExtractor gui) {
 		if (this.isActive() && this.isFocused()) {
 			ActiveTextCollector text = gui.textRenderer(GuiGraphicsExtractor.HoveredTextEffects.TOOLTIP_AND_CURSOR);
 			ActiveTextCollector.Parameters parameters = text.defaultParameters();
 			
 			this.minimessage.renderPreviewOrError(gui, text, parameters);
-			this.minimessage.renderSuggestions(gui, mouseX, mouseY);
+			this.minimessage.renderSuggestions(gui);
 		}
 	}
 	
@@ -416,7 +416,7 @@ public class SingleLineMMEditBox extends AbstractWidget implements MiniMessageEv
 			this.cursor = this.value.length() + pos;
 			break;
 		}
-		this.cursor = Mth.clamp(this.cursor, 0, this.value.length());
+		this.cursor = Math.clamp(this.cursor, 0, this.value.length());
 		this.scrollToCursor();
 		this.minimessage.cursorMoved();
 		if (!this.selecting) {
@@ -443,7 +443,7 @@ public class SingleLineMMEditBox extends AbstractWidget implements MiniMessageEv
 	}
 	
 	@Override
-	public void extractWidgetRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
+	public void extractWidgetRenderState(GuiGraphicsExtractor gui) {
 		if (this.visible) {
 			this.renderBackground(gui);
 			final int borderThickness = this.theme.borderThickness;
@@ -452,7 +452,7 @@ public class SingleLineMMEditBox extends AbstractWidget implements MiniMessageEv
 			gui.pose().translate(0, (float)(-this.scrollAmount));
 			// wrapping this in a try catch to gather more info when it crashes because I don't trust this code
 			try {
-				this.renderContents(gui, mouseX, mouseY, partialTick);
+				this.renderContents(gui, gui.mouseX(), gui.mouseY(), gui.partialTicks());
 			} catch (Exception e) {
 				BuildersInventory.LOGGER.error("MultiLineMMEditBox.renderContents is about to crash. Printing report.");
 				BuildersInventory.LOGGER.error("cursor=" + this.cursor);
@@ -470,8 +470,8 @@ public class SingleLineMMEditBox extends AbstractWidget implements MiniMessageEv
 				final int y = Math.max(
 						this.getY() + this.innerPadding(),
 						this.getY() + this.innerPadding() + (int)this.scrollAmount * (this.height - this.totalVerticalPadding() - scrollBarHeight) / this.getMaxScrollAmount());
-				gui.blitSprite(RenderPipelines.GUI_TEXTURED, this.theme.spritesScrollbar.get(this.isActive(), this.isFocused()), x, y, 1, this.theme.scrollbarWidth, scrollBarHeight);
-				if (this.isOverScrollArea(mouseX, mouseY)) {
+				gui.blitSprite(GuiPipeline.TEXTURED, this.theme.spritesScrollbar.get(this.isActive(), this.isFocused()), x, y, 1, this.theme.scrollbarWidth, scrollBarHeight);
+				if (this.isOverScrollArea(gui.mouseX(), gui.mouseY())) {
 					gui.requestCursor(this.scrolling ? CursorTypes.RESIZE_NS : CursorTypes.POINTING_HAND);
 				}
 			}
@@ -485,7 +485,7 @@ public class SingleLineMMEditBox extends AbstractWidget implements MiniMessageEv
 	
 	private void renderBackground(GuiGraphicsExtractor gui) {
 		Identifier background = this.theme.spritesBackground.get(this.isActive(), this.isFocused());
-		gui.blitSprite(RenderPipelines.GUI_TEXTURED, background, this.getX(), this.getY(), this.getWidth(), this.getHeight());
+		gui.blitSprite(GuiPipeline.TEXTURED, background, this.getX(), this.getY(), this.getWidth(), this.getHeight());
 	}
 	
 	private void renderContents(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
@@ -557,7 +557,7 @@ public class SingleLineMMEditBox extends AbstractWidget implements MiniMessageEv
 								xEnd = this.font.width(str.substring(line.beginIndex, selection.endIndex));
 							}
 							
-							gui.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, xMin + xStart, y, xMin + xEnd, y + 9, 0xFF0000FF);
+							gui.fill(GuiPipeline.TEXT_HIGHLIGHT, xMin + xStart, y, xMin + xEnd, y + 9, 0xFF0000FF);
 						}
 						y += 9;
 					}
@@ -613,7 +613,7 @@ public class SingleLineMMEditBox extends AbstractWidget implements MiniMessageEv
 		if (this.value.isEmpty()) {
 			return StringPos.EMPTY;
 		} else {
-			int cursor = Mth.clamp(this.cursor, 0, this.value.length() - 1);
+			int cursor = Math.clamp(this.cursor, 0, this.value.length() - 1);
 			
 			while (cursor > 0 && Character.isWhitespace(this.value.charAt(cursor - 1))) cursor--;
 			while (cursor > 0 && !Character.isWhitespace(this.value.charAt(cursor - 1))) cursor--;
@@ -626,7 +626,7 @@ public class SingleLineMMEditBox extends AbstractWidget implements MiniMessageEv
 		if (this.value.isEmpty()) {
 			return StringPos.EMPTY;
 		} else {
-			int cursor = Mth.clamp(this.cursor, 0, this.value.length() - 1);
+			int cursor = Math.clamp(this.cursor, 0, this.value.length() - 1);
 			
 			while (cursor < this.value.length() && Character.isWhitespace(this.value.charAt(cursor))) cursor++;
 			while (cursor < this.value.length() && !Character.isWhitespace(this.value.charAt(cursor))) cursor++;
@@ -675,7 +675,7 @@ public class SingleLineMMEditBox extends AbstractWidget implements MiniMessageEv
 	}
 	
 	private StringPos getDisplayLineByNumber(int line) {
-		return this.displayLines.get(Mth.clamp(line, 0, this.displayLines.size() - 1));
+		return this.displayLines.get(Math.clamp(line, 0, this.displayLines.size() - 1));
 	}
 	
 	@Override
@@ -724,7 +724,7 @@ public class SingleLineMMEditBox extends AbstractWidget implements MiniMessageEv
 	}
 	
 	public void setScrollAmount(double scroll) {
-		this.scrollAmount = Mth.clamp(scroll, 0.0, this.getMaxScrollAmount());
+		this.scrollAmount = Math.clamp(scroll, 0.0, this.getMaxScrollAmount());
 	}
 	
 	private int getScrollBarHeight() {
@@ -745,7 +745,7 @@ public class SingleLineMMEditBox extends AbstractWidget implements MiniMessageEv
 		final int innerViewHeight = this.height - this.totalVerticalPadding();
 		final int minScrollbarHeight = Math.max(Mth.positiveCeilDiv(innerViewHeight, 6), scrollbarEdgeHeight + scrollbarScale);
 		int scrollbarHeight = (int)((innerViewHeight * innerViewHeight) / (float)this.getInnerHeight());
-		scrollbarHeight = Mth.clamp(scrollbarHeight, minScrollbarHeight, this.height - this.totalVerticalPadding() - 1);
+		scrollbarHeight = Math.clamp(scrollbarHeight, minScrollbarHeight, this.height - this.totalVerticalPadding() - 1);
 		scrollbarHeight = Math.round((float)(scrollbarHeight - scrollbarEdgeHeight) / scrollbarScale) * scrollbarScale;
 		if (scrollbarHeight < minScrollbarHeight - scrollbarEdgeHeight) scrollbarHeight += scrollbarScale;
 		if (scrollbarHeight > this.height - this.totalVerticalPadding() - Math.max(scrollbarEdgeHeight, 1)) scrollbarHeight -= scrollbarScale;

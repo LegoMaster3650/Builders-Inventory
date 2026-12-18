@@ -308,8 +308,8 @@ public class ExtendedInventoryIconScreen extends Screen {
 	}
 	
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(gui, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor gui) {
+		super.extractRenderState(gui);
 		gui.text(this.font, this.title, this.leftPos + 8, this.topPos + 6, 0xFF404040, false);
 		
 		int x = this.leftPos + 26;
@@ -326,7 +326,7 @@ public class ExtendedInventoryIconScreen extends Screen {
 		}
 		
 		Inventory playerInv = this.minecraft.player.getInventory();
-		ItemFindResult hover = findSlot(mouseX - this.leftPos, mouseY - this.topPos);
+		ItemFindResult hover = findSlot(gui.mouseX() - this.leftPos, gui.mouseY() - this.topPos);
 		
 		if (hover != null) {
 			GuiUtil.renderSlotHighlightBack(gui, hover.x, hover.y);
@@ -357,8 +357,8 @@ public class ExtendedInventoryIconScreen extends Screen {
 			GuiUtil.renderSlotHighlightFront(gui, hover.x, hover.y);
 		}
 		
-		if (this.countSlider != null) this.countSlider.extractRenderState(gui, mouseX, mouseY, partialTick);
-		if (this.sizeSlider != null) this.sizeSlider.extractRenderState(gui, mouseX, mouseY, partialTick);
+		if (this.countSlider != null) this.countSlider.extractRenderState(gui);
+		if (this.sizeSlider != null) this.sizeSlider.extractRenderState(gui);
 		
 		if (this.iconPreview.isEmpty()) {
 			this.renderTileText(this.pageIndex + 1, gui, this.leftPos + 6 + 8, this.topPos + 17 + 4);
@@ -366,14 +366,14 @@ public class ExtendedInventoryIconScreen extends Screen {
 			this.renderTileIcon(this.iconPreview, this.iconScaleDown, gui, this.leftPos + 6, this.topPos + 17);
 		}
 		
-		this.renderTooltip(gui, mouseX, mouseY, hover);
+		this.renderTooltip(gui, hover);
 	}
 	
-	private void renderTooltip(GuiGraphicsExtractor gui, int x, int y, ItemFindResult hover) {
+	private void renderTooltip(GuiGraphicsExtractor gui, ItemFindResult hover) {
 		if (hover != null && !hover.item.isEmpty()) {
-			gui.setTooltipForNextFrame(this.font, getTooltipFromItem(this.minecraft, hover.item), hover.item.getTooltipImage(), x, y);
+			gui.setTooltipForNextFrame(this.font, getTooltipFromItem(this.minecraft, hover.item), hover.item.getTooltipImage(), gui.mouseX(), gui.mouseY());
 		} else {
-			this.exGui.renderTooltip(this.font, gui, x, y);
+			this.exGui.renderTooltip(this.font, gui);
 		}
 	}
 	
@@ -405,7 +405,7 @@ public class ExtendedInventoryIconScreen extends Screen {
 	}
 	
 	@Override
-	public void extractBackground(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
+	public void extractBackground(GuiGraphicsExtractor gui) {
 		this.extractTransparentBackground(gui);
 		GuiUtil.blitScreenBackground(gui, BACKGROUND, this.leftPos, this.topPos, this.imageWidth, this.imageHeight);
 	}

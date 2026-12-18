@@ -97,7 +97,7 @@ public class MiniMessageEditBox extends EditBox implements MiniMessageEventListe
 	}
 	
 	@Override
-	public void miniMessageRender(GuiGraphicsExtractor gui, int mouseX, int mouseY) {
+	public void miniMessageRender(GuiGraphicsExtractor gui) {
 		if (this.isActive() && this.isFocused()) {
 			ActiveTextCollector text = gui.textRenderer(GuiGraphicsExtractor.HoveredTextEffects.TOOLTIP_AND_CURSOR);
 			ActiveTextCollector.Parameters parameters = text.defaultParameters();
@@ -110,7 +110,7 @@ public class MiniMessageEditBox extends EditBox implements MiniMessageEventListe
 				text.accept(TextAlignment.LEFT, inputAccess.getTextX(), inputAccess.getTextY(), parameters.withOpacity(0f), formattedInput);
 			}
 			
-			this.minimessage.renderSuggestions(gui, mouseX, mouseY);
+			this.minimessage.renderSuggestions(gui);
 		}
 	}
 	

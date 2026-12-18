@@ -116,7 +116,7 @@ public class ChatMiniMessageContext implements MiniMessageValidator {
 		
 		// end things the easy way if there are no modified parts
 		if (swaps.size() == 0) {
-			output.visit(highlighted, Style.EMPTY);
+			output.visitUnbounded(highlighted, Style.EMPTY);
 			if (!chatDiff.trailing.isEmpty()) output.append(chatDiff.trailing, Style.EMPTY);
 			return;
 		}
@@ -161,7 +161,7 @@ public class ChatMiniMessageContext implements MiniMessageValidator {
 		};
 		
 		// execute order 67
-		highlighted.visit(swapVisitor, Style.EMPTY);
+		highlighted.visitUnbounded(swapVisitor, Style.EMPTY);
 		
 		// add trailing whitespace
 		if (!chatDiff.trailing.isEmpty()) output.append(chatDiff.trailing, Style.EMPTY);

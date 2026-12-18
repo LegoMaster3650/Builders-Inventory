@@ -4,7 +4,6 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [],
 	"client": [
-		"feature.extended_inventory.creative_screen.AbstractContainerScreenMixinOverrides",
 		"feature.extended_inventory.creative_screen.CreativeModeInventoryScreenMixin",
 		"feature.extended_inventory.creative_screen.ScreenMixinOverrides",
 		"feature.extended_inventory.ClientPacketListenerMixin",

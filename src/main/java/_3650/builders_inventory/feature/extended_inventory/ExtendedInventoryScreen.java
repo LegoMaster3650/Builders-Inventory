@@ -1,6 +1,9 @@
 package _3650.builders_inventory.feature.extended_inventory;
 
+import java.util.ArrayList;
 import java.util.List;
+
+import org.jspecify.annotations.Nullable;
 
 import _3650.builders_inventory.BuildersInventory;
 import _3650.builders_inventory.ModKeybinds;
@@ -10,11 +13,16 @@ import _3650.builders_inventory.api.widgets.exbutton.ExtendedImageButtonGui;
 import _3650.builders_inventory.api.widgets.exbutton.ExtendedImageDualButton;
 import _3650.builders_inventory.config.Config;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.narration.GroupNarration;
 import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeInventoryListener;
 import net.minecraft.client.input.KeyEvent;
@@ -25,7 +33,9 @@ import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 
 public class ExtendedInventoryScreen extends AbstractContainerScreen<ExtendedInventoryMenu> {
 	
@@ -227,7 +237,7 @@ public class ExtendedInventoryScreen extends AbstractContainerScreen<ExtendedInv
 		
 		if (ExtendedInventoryPages.isValid()) {
 			// Top Buttons
-			this.buttonRepair.visible = !validPage;
+			this.buttonRepair.setVisible(!validPage);
 			// Toolbar Buttons
 			this.buttonDelete.active = true;
 			this.buttonIcon.active = validPage;
@@ -240,7 +250,7 @@ public class ExtendedInventoryScreen extends AbstractContainerScreen<ExtendedInv
 			if (this.buttonRight.secondMode) this.clearFocus();
 		} else {
 			// Top Buttons
-			this.buttonRepair.visible = false;
+			this.buttonRepair.setVisible(false);
 			// Toolbar Buttons
 			this.buttonDelete.active = false;
 			this.buttonIcon.active = false;
@@ -271,43 +281,20 @@ public class ExtendedInventoryScreen extends AbstractContainerScreen<ExtendedInv
 	}
 	
 	@Override
-	protected void extractTooltip(GuiGraphicsExtractor gui, int mouseX, int mouseY) {
-		if (this.hoveredSlot instanceof ExtendedInventoryMenu.ExtendedInventorySlot slot) {
-			if (!ExtendedInventoryPages.isValid()) {
-				gui.setComponentTooltipForNextFrame(this.font, List.of(
-						Component.translatable("container.builders_inventory.extended_inventory.tooltip.failed_load.title").withStyle(ChatFormatting.RED),
-						Component.translatable("container.builders_inventory.extended_inventory.tooltip.failed_load.desc.1").withStyle(ChatFormatting.WHITE),
-						Component.translatable("container.builders_inventory.extended_inventory.tooltip.failed_load.desc.2").withStyle(ChatFormatting.WHITE)
-					), mouseX, mouseY);
-				return;
-			}
-			
-			if (!slot.exContainer.isValid()) {
-				gui.setComponentTooltipForNextFrame(this.font, List.of(
-						Component.translatable("container.builders_inventory.extended_inventory.tooltip.invalid_page.title").withStyle(ChatFormatting.RED),
-						Component.translatable("container.builders_inventory.extended_inventory.tooltip.invalid_page.desc.1").withStyle(ChatFormatting.WHITE),
-						Component.translatable("container.builders_inventory.extended_inventory.tooltip.invalid_page.desc.2").withStyle(ChatFormatting.WHITE),
-						Component.translatable("container.builders_inventory.extended_inventory.tooltip.invalid_page.desc.3").withStyle(ChatFormatting.WHITE),
-						Component.translatable("container.builders_inventory.extended_inventory.tooltip.invalid_page.desc.4").withStyle(ChatFormatting.WHITE)
-					), mouseX, mouseY);
-				return;
-			}
-		}
-		
-		if (this.exGui.renderTooltip(this.font, gui, mouseX, mouseY)) return;
-		
-		super.extractTooltip(gui, mouseX, mouseY);
+	public void extractRenderState(GuiGraphicsExtractor gui) {
+		super.extractRenderState(gui);
+		this.exGui.renderTooltip(font, gui);
 	}
 	
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor gui, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor gui) {
 		gui.text(this.font, this.pageTitle, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
 		gui.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 0xFF404040, false);
 	}
 	
 	@Override
-	public void extractBackground(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
-		super.extractBackground(gui, mouseX, mouseY, partialTick);
+	public void extractBackground(GuiGraphicsExtractor gui) {
+		super.extractBackground(gui);
 		int relX = (this.width - this.imageWidth) / 2;
 		int relY = (this.height - this.imageHeight) / 2;
 		Identifier bg = ExtendedInventory.PAGE_CONTAINER.isValid() ? ExtendedInventory.PAGE_CONTAINER.isLocked() ? BACKGROUND_LOCKED : BACKGROUND : BACKGROUND_INVALID;
@@ -315,7 +302,8 @@ public class ExtendedInventoryScreen extends AbstractContainerScreen<ExtendedInv
 	}
 	
 	@Override
-	protected void slotClicked(Slot slot, int slotId, int mouseButton, ContainerInput type) {
+	protected void slotClicked(SlotWidget slotWidget, int slotId, int mouseButton, ContainerInput type) {
+		final Slot slot = slotWidget != null ? slotWidget.slot() : null;
 		type = slotId == -999 && type == ContainerInput.PICKUP ? ContainerInput.THROW : type;
 		if (slot == this.menu.destroyItemSlot) {
 			var clear = Config.instance().extended_inventory_clear_behavior;
@@ -438,6 +426,130 @@ public class ExtendedInventoryScreen extends AbstractContainerScreen<ExtendedInv
 		if (this.minecraft.player != null && !this.minecraft.player.hasInfiniteMaterials()) {
 			ExtendedInventory.close(this.minecraft);
 		}
+	}
+	
+	private final SlotWidget.TooltipProvider tooltipProvider = (slot, stack) -> {
+		if (!ExtendedInventoryPages.isValid()) {
+			return Tooltip.createForItem(List.of(
+					Component.translatable("container.builders_inventory.extended_inventory.tooltip.failed_load.title").withStyle(ChatFormatting.RED),
+					Component.translatable("container.builders_inventory.extended_inventory.tooltip.failed_load.desc.1").withStyle(ChatFormatting.WHITE),
+					Component.translatable("container.builders_inventory.extended_inventory.tooltip.failed_load.desc.2").withStyle(ChatFormatting.WHITE)
+					), ItemStack.EMPTY);
+		}
+		if (slot instanceof ExtendedInventoryMenu.ExtendedInventorySlot exSlot && !exSlot.exContainer.isValid()) {
+			return Tooltip.createForItem(List.of(
+					Component.translatable("container.builders_inventory.extended_inventory.tooltip.invalid_page.title").withStyle(ChatFormatting.RED),
+					Component.translatable("container.builders_inventory.extended_inventory.tooltip.invalid_page.desc.1").withStyle(ChatFormatting.WHITE),
+					Component.translatable("container.builders_inventory.extended_inventory.tooltip.invalid_page.desc.2").withStyle(ChatFormatting.WHITE),
+					Component.translatable("container.builders_inventory.extended_inventory.tooltip.invalid_page.desc.3").withStyle(ChatFormatting.WHITE),
+					Component.translatable("container.builders_inventory.extended_inventory.tooltip.invalid_page.desc.4").withStyle(ChatFormatting.WHITE)
+					), ItemStack.EMPTY);
+		}
+		TooltipFlag.Default originalTooltipStyle = this.minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL;
+		TooltipFlag tooltipStyle = slot instanceof ExtendedInventoryMenu.ExtendedInventorySlot exSlot && exSlot.exContainer.isLocked() ? originalTooltipStyle.asCreative() : originalTooltipStyle;
+		List<Component> tooltipLines = stack.getTooltipLines(Item.TooltipContext.of(this.minecraft.level), this.minecraft.player, tooltipStyle);
+		return Tooltip.createForItem(tooltipLines, stack);
+	};
+	
+	@Override
+	protected void updateSlotWidgets() {
+		List<SlotWidget> widgets = new ArrayList<>();
+		
+		for (Slot slot : this.menu.slots) {
+			if (slot == this.menu.destroyItemSlot) {
+				widgets.add(new DestroyItemSlotWidget(slot, this.minecraft, this.imageWidth, this.leftPos, this.topPos));
+			} else if (slot instanceof ExtendedInventoryMenu.ExtendedInventorySlot exSlot) {
+				widgets.add(new ExtendedInventorySlotWidget(exSlot));
+			} else {
+				widgets.add(new SlotWidget(slot, this.minecraft, this.imageWidth, this.leftPos, this.topPos, this.tooltipProvider));
+			}
+		}
+		
+		this.setSlotWidgets(widgets);
+	}
+	
+	private class ExtendedInventorySlotWidget extends SlotWidget {
+		
+		private static final GroupNarration GRID_NARRATION = GroupNarration.grid(9, "narration.group_navigation.usage.slot");
+		
+		private final ExtendedInventoryMenu.ExtendedInventorySlot exSlot;
+		
+		public ExtendedInventorySlotWidget(ExtendedInventoryMenu.ExtendedInventorySlot exSlot) {
+			super(
+					exSlot,
+					ExtendedInventoryScreen.this.minecraft,
+					ExtendedInventoryScreen.this.imageWidth,
+					ExtendedInventoryScreen.this.leftPos,
+					ExtendedInventoryScreen.this.topPos,
+					ExtendedInventoryScreen.this.tooltipProvider);
+			this.exSlot = exSlot;
+		}
+		
+		@Override
+		protected Component createNarrationTitle(@Nullable Component groupName, @Nullable Component location) {
+			if (!ExtendedInventory.PAGE_CONTAINER.isValid()) {
+				return Component.translatable("narration.builders_inventory.extended_inventory.failed_load");
+			}
+			if (!this.exSlot.exContainer.isValid()) {
+				return Component.translatable("narration.builders_inventory.extended_inventory.invalid_page");
+			}
+			Component contents = this.createNarrationContents();
+			Component pageName = ExtendedInventoryScreen.this.pageTitle;
+			int index = this.slot().getContainerSlot();
+			int count = 6 * 9;
+			Component position = GRID_NARRATION.position(index, count);
+			return position == null
+					? Component.translatable("narration.creative_item", contents, pageName)
+					: Component.translatable("narration.creative_item.located", contents, pageName, position);
+		}
+		
+		@Override
+		protected @Nullable Component createNarrationUsage() {
+			if (!ExtendedInventory.PAGE_CONTAINER.isValid() || !this.exSlot.exContainer.isValid()) return null;
+			if (ExtendedInventory.PAGE_CONTAINER.isLocked()) {
+				ItemStack carried = ExtendedInventoryScreen.this.menu.getCarried();
+				if (carried.isEmpty()) return super.createNarrationUsage();
+				else {
+					ItemStack target = this.slot().getItem();
+					String usageKey = "narration.slot.usage." + (this.isFocused() ? "focused." : "hovered.");
+					if (ItemStack.isSameItemSameComponents(carried, target)) {
+						return carried.getCount() + target.getCount() <= carried.getMaxStackSize() ? Component.translatable(usageKey + "pick_up") : null;
+					} else {
+						return Component.translatable(usageKey + "destroy", getItemNarration(carried));
+					}
+				}
+			}
+			return super.createNarrationUsage();
+		}
+		
+	}
+	
+	private static class DestroyItemSlotWidget extends SlotWidget {
+		
+		private static final Component DESTROY_ITEM_SLOT_NAME = Component.translatable("inventory.binSlot");
+		private static final Tooltip TOOLTIP = Tooltip.create(DESTROY_ITEM_SLOT_NAME);
+		
+		public DestroyItemSlotWidget(Slot slot, Minecraft minecraft, int containerWidth, int leftPos, int topPos) {
+			super(slot, minecraft, containerWidth, leftPos, topPos, SlotWidget.defaultTooltipWithCustomEmpty(minecraft, TOOLTIP));
+		}
+		
+		@Override
+		protected Component createNarrationTitle(@Nullable Component groupName, @Nullable Component location) {
+			return DESTROY_ITEM_SLOT_NAME;
+		}
+		
+		@Override
+		protected @Nullable Component createNarrationUsage() {
+			ItemStack carried = this.minecraft.player.containerMenu.getCarried();
+			return carried.isEmpty()
+					? null
+					: Component.translatable("narration.slot.usage." + (this.isFocused() ? "focused." : "hovered.") + "destroy", getItemNarration(carried));
+		}
+		
+		@Override
+		protected void updateTooltipNarration(NarrationElementOutput output) {
+		}
+		
 	}
 	
 }
